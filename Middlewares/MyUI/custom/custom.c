@@ -31,12 +31,16 @@
  *  STATIC VARIABLES
  **********************/
 
-/**
- * Create a demo application
- */
-
 void custom_init(gg_ui_t *ui)
 {
-    /* Add your codes here */
+    /* 将指针图片的轴心 (8, 8) 对准表盘中心 (160, 120)。 */
+    lv_obj_set_pos(ui->home.Pointer, 152, 112);
+    lv_image_set_pivot(ui->home.Pointer, 8, 8);
+}
+
+void custom_set_speed(gg_ui_t *ui, int16_t speed_kmh)
+{
+    /* 原图针尖朝右，零刻度在 140°，每 1 km/h 顺时针转 1.3°。 */
+    lv_image_set_rotation(ui->home.Pointer, 1400 + 13 * speed_kmh);
 }
 

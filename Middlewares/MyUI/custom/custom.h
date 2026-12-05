@@ -16,6 +16,8 @@ extern "C" {
 #include "../generated/gui_guider.h"
 
 void custom_init(gg_ui_t *ui);
+/* 按表盘刻度更新指针，车速单位为 km/h，量程为 0～200。 */
+void custom_set_speed(gg_ui_t *ui, int16_t speed_kmh);
 
 #ifdef __cplusplus
 }

@@ -17,7 +17,7 @@
  *
  * Tool            : GUI Guider
  * Version         : 2.0.1
- * Generated on    : 2026/12/4
+ * Generated on    : 2026/12/5
  * ------------------------------------------------------------------------------
  */
 
@@ -30,6 +30,12 @@ extern "C" {
 #include "lvgl.h"
 
 LV_IMAGE_DECLARE(moto_320x240_RGB565A8);
+LV_IMAGE_DECLARE(tem_14x18_RGB565A8);
+LV_IMAGE_DECLARE(light_24x18_RGB565A8);
+LV_IMAGE_DECLARE(monitor_24x15_RGB565A8);
+LV_IMAGE_DECLARE(image_green_88x17_RGB565A8);
+LV_IMAGE_DECLARE(direction_left_24x18_RGB565A8);
+LV_IMAGE_DECLARE(direction_24x18_RGB565A8);
 
 #ifdef __cplusplus
 }

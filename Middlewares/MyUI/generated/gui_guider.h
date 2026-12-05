@@ -17,7 +17,7 @@
  *
  * Tool            : GUI Guider
  * Version         : 2.0.1
- * Generated on    : 2026/12/4
+ * Generated on    : 2026/12/5
  * ------------------------------------------------------------------------------
  */
 
@@ -45,6 +45,16 @@ typedef struct {
 
 typedef struct {
     lv_obj_t * screen;
+    lv_obj_t * Speed;
+    lv_obj_t * Temperature_Indicator_Light;
+    lv_obj_t * Headlight;
+    lv_obj_t * Engine_Indicator_Light;
+    lv_obj_t * Pointer;
+    lv_obj_t * Left_Turn_Signa;
+    lv_obj_t * Right_Turn_Signal;
+    lv_obj_t * POWER;
+    lv_obj_t * Gear;
+    lv_obj_t * TRIP;
 } gg_home_t;
 
 typedef struct {

@@ -85,7 +85,9 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+  int16_t simulated_speed = 0;
+  int16_t speed_step = 1;
+  uint32_t last_speed_tick;
   /* USER CODE END 1 */
 /* USER CODE BEGIN Boot_Mode_Sequence_0 */
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
@@ -151,7 +153,8 @@ Error_Handler();
   if (H757_LVGL_Init() != HAL_OK) Error_Handler();
   setup_ui(&guider_ui);
   custom_init(&guider_ui);
-  
+  custom_set_speed(&guider_ui, simulated_speed);
+  last_speed_tick = HAL_GetTick();
 
   /* USER CODE END 2 */
 
@@ -162,6 +165,19 @@ Error_Handler();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    /* 每 50 ms 改变 1 km/h，到 120 或 0 时换向，并将模拟车速送给表针。 */
+    uint32_t now = HAL_GetTick();
+    if (now - last_speed_tick >= 50U)
+    {
+      last_speed_tick = now;
+      simulated_speed += speed_step;
+      custom_set_speed(&guider_ui, simulated_speed);
+      if (simulated_speed == 120 || simulated_speed == 0)
+      {
+        speed_step = -speed_step;
+      }
+    }
+
     (void)lv_timer_handler();
     HAL_Delay(1U);
   }

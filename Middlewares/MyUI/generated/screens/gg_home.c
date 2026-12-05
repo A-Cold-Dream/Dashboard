@@ -17,7 +17,7 @@
  *
  * Tool            : GUI Guider
  * Version         : 2.0.1
- * Generated on    : 2026/12/4
+ * Generated on    : 2026/12/5
  * ------------------------------------------------------------------------------
  */
 
@@ -33,6 +33,112 @@ void setup_home(gg_ui_t * ui)
 
     // Style: ui->home.screen [LV_PART_MAIN|LV_STATE_DEFAULT]
     lv_obj_set_style_bg_image_src(ui->home.screen, &moto_320x240_RGB565A8, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // Create label: ui->home.TRIP
+    ui->home.TRIP = lv_label_create(ui->home.screen);
+    lv_obj_set_width(ui->home.TRIP, LV_SIZE_CONTENT);
+    lv_obj_set_height(ui->home.TRIP, LV_SIZE_CONTENT);
+    lv_obj_set_align(ui->home.TRIP, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui->home.TRIP, 37);
+    lv_obj_set_y(ui->home.TRIP, 195);
+    lv_label_set_text(ui->home.TRIP, "TRIP");
+
+    // Style: ui->home.TRIP [LV_PART_MAIN|LV_STATE_DEFAULT]
+    lv_obj_set_style_text_font(ui->home.TRIP, &lv_font_montserratMedium_14, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui->home.TRIP, lv_color_hex(0x2196f3), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // Create label: ui->home.Gear
+    ui->home.Gear = lv_label_create(ui->home.screen);
+    lv_obj_set_width(ui->home.Gear, LV_SIZE_CONTENT);
+    lv_obj_set_height(ui->home.Gear, LV_SIZE_CONTENT);
+    lv_obj_set_align(ui->home.Gear, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui->home.Gear, 140);
+    lv_obj_set_y(ui->home.Gear, 195);
+    lv_label_set_text(ui->home.Gear, "GEAR");
+
+    // Style: ui->home.Gear [LV_PART_MAIN|LV_STATE_DEFAULT]
+    lv_obj_set_style_text_font(ui->home.Gear, &lv_font_montserratMedium_14, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui->home.Gear, lv_color_hex(0x2196f3), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // Create label: ui->home.POWER
+    ui->home.POWER = lv_label_create(ui->home.screen);
+    lv_obj_set_width(ui->home.POWER, LV_SIZE_CONTENT);
+    lv_obj_set_height(ui->home.POWER, LV_SIZE_CONTENT);
+    lv_obj_set_align(ui->home.POWER, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui->home.POWER, 241);
+    lv_obj_set_y(ui->home.POWER, 195);
+    lv_label_set_text(ui->home.POWER, "POWER");
+
+    // Style: ui->home.POWER [LV_PART_MAIN|LV_STATE_DEFAULT]
+    lv_obj_set_style_text_font(ui->home.POWER, &lv_font_montserratMedium_14, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui->home.POWER, lv_color_hex(0x2196f3), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // Create image: ui->home.Right_Turn_Signal
+    ui->home.Right_Turn_Signal = lv_image_create(ui->home.screen);
+    lv_obj_set_width(ui->home.Right_Turn_Signal, 24);
+    lv_obj_set_height(ui->home.Right_Turn_Signal, 18);
+    lv_obj_set_align(ui->home.Right_Turn_Signal, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui->home.Right_Turn_Signal, 270);
+    lv_obj_set_y(ui->home.Right_Turn_Signal, 7);
+    lv_image_set_src(ui->home.Right_Turn_Signal, &direction_24x18_RGB565A8);
+
+    // Create image: ui->home.Left_Turn_Signa
+    ui->home.Left_Turn_Signa = lv_image_create(ui->home.screen);
+    lv_obj_set_width(ui->home.Left_Turn_Signa, 24);
+    lv_obj_set_height(ui->home.Left_Turn_Signa, 18);
+    lv_obj_set_align(ui->home.Left_Turn_Signa, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui->home.Left_Turn_Signa, 20);
+    lv_obj_set_y(ui->home.Left_Turn_Signa, 7);
+    lv_image_set_src(ui->home.Left_Turn_Signa, &direction_left_24x18_RGB565A8);
+
+    // Create image: ui->home.Pointer
+    ui->home.Pointer = lv_image_create(ui->home.screen);
+    lv_obj_set_width(ui->home.Pointer, 88);
+    lv_obj_set_height(ui->home.Pointer, 17);
+    lv_obj_set_align(ui->home.Pointer, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui->home.Pointer, 155);
+    lv_obj_set_y(ui->home.Pointer, 110);
+    lv_image_set_src(ui->home.Pointer, &image_green_88x17_RGB565A8);
+
+    // Create image: ui->home.Engine_Indicator_Light
+    ui->home.Engine_Indicator_Light = lv_image_create(ui->home.screen);
+    lv_obj_set_width(ui->home.Engine_Indicator_Light, 24);
+    lv_obj_set_height(ui->home.Engine_Indicator_Light, 15);
+    lv_obj_set_align(ui->home.Engine_Indicator_Light, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui->home.Engine_Indicator_Light, 150);
+    lv_obj_set_y(ui->home.Engine_Indicator_Light, 7);
+    lv_image_set_src(ui->home.Engine_Indicator_Light, &monitor_24x15_RGB565A8);
+
+    // Create image: ui->home.Headlight
+    ui->home.Headlight = lv_image_create(ui->home.screen);
+    lv_obj_set_width(ui->home.Headlight, 24);
+    lv_obj_set_height(ui->home.Headlight, 18);
+    lv_obj_set_align(ui->home.Headlight, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui->home.Headlight, 80);
+    lv_obj_set_y(ui->home.Headlight, 5);
+    lv_image_set_src(ui->home.Headlight, &light_24x18_RGB565A8);
+
+    // Create image: ui->home.Temperature_Indicator_Light
+    ui->home.Temperature_Indicator_Light = lv_image_create(ui->home.screen);
+    lv_obj_set_width(ui->home.Temperature_Indicator_Light, 14);
+    lv_obj_set_height(ui->home.Temperature_Indicator_Light, 18);
+    lv_obj_set_align(ui->home.Temperature_Indicator_Light, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui->home.Temperature_Indicator_Light, 220);
+    lv_obj_set_y(ui->home.Temperature_Indicator_Light, 7);
+    lv_image_set_src(ui->home.Temperature_Indicator_Light, &tem_14x18_RGB565A8);
+
+    // Create label: ui->home.Speed
+    ui->home.Speed = lv_label_create(ui->home.screen);
+    lv_obj_set_width(ui->home.Speed, LV_SIZE_CONTENT);
+    lv_obj_set_height(ui->home.Speed, LV_SIZE_CONTENT);
+    lv_obj_set_align(ui->home.Speed, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui->home.Speed, 140);
+    lv_obj_set_y(ui->home.Speed, 172);
+    lv_label_set_text(ui->home.Speed, "Km/h");
+
+    // Style: ui->home.Speed [LV_PART_MAIN|LV_STATE_DEFAULT]
+    lv_obj_set_style_text_font(ui->home.Speed, &lv_font_montserratMedium_14, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui->home.Speed, lv_color_hex(0x2196f3), LV_PART_MAIN | LV_STATE_DEFAULT);
 
     // home custom code
 
