@@ -56,6 +56,13 @@ const osThreadAttr_t CANTask_attributes = {
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for KeyTask */
+osThreadId_t KeyTaskHandle;
+const osThreadAttr_t KeyTask_attributes = {
+  .name = "KeyTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal1,
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -63,6 +70,7 @@ const osThreadAttr_t CANTask_attributes = {
 /* USER CODE END FunctionPrototypes */
 
 void StartCANTask(void *argument);
+void StartKeyTask(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -96,6 +104,9 @@ void MX_FREERTOS_Init(void) {
   /* creation of CANTask */
   CANTaskHandle = osThreadNew(StartCANTask, NULL, &CANTask_attributes);
 
+  /* creation of KeyTask */
+  KeyTaskHandle = osThreadNew(StartKeyTask, NULL, &KeyTask_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
@@ -125,6 +136,24 @@ void StartCANTask(void *argument)
     osDelay(pdMS_TO_TICKS(1000));
   }
   /* USER CODE END StartCANTask */
+}
+
+/* USER CODE BEGIN Header_StartKeyTask */
+/**
+* @brief Function implementing the KeyTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartKeyTask */
+void StartKeyTask(void *argument)
+{
+  /* USER CODE BEGIN StartKeyTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END StartKeyTask */
 }
 
 /* Private application code --------------------------------------------------*/
