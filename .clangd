@@ -1,11 +1,11 @@
 CompileFlags:
   CompilationDatabase: CM4/build
 If:
-  PathMatch: CM4/.*
+  PathMatch: (CM4|APP/Tasks|Middlewares/Third_Party/FreeRTOS)/.*
 
 ---
 
 CompileFlags:
   CompilationDatabase: CM7/build
 If:
-  PathMatch: CM7/.*
+  PathMatch: (CM7|Components/Display|Middlewares/MyUI|Middlewares/Third_Party/LVGL)/.*
