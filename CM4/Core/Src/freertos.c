@@ -19,6 +19,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "FreeRTOS.h"
+#include "cmsis_os2.h"
 #include "task.h"
 #include "main.h"
 #include "cmsis_os.h"
@@ -26,7 +27,9 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+#include "key.h"
 #include "can_app.h"
+#include <sys/_types.h>
 
 /* USER CODE END Includes */
 
@@ -151,7 +154,10 @@ void StartKeyTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+    // 将两路拨挡电平同步到对应的 LED，触点接地时亮灯。
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_1, key_read_level(KEY_1));
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, key_read_level(KEY_2));
+    osDelay(pdMS_TO_TICKS(5));
   }
   /* USER CODE END StartKeyTask */
 }

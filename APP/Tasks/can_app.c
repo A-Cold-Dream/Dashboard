@@ -48,12 +48,10 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
     if(hfdcan != &hfdcan1 || (RxFifo0ITs & FDCAN_IT_RX_FIFO0_NEW_MESSAGE) == 0U)
         return;
 
-    // 从 FIFO0 读出应答，收到 4 字节就拉低 PA3，点亮绿灯。
+    // 读出应答帧，释放接收 FIFO0 中的报文槽位。
     while(HAL_FDCAN_GetRxFifoFillLevel(hfdcan, FDCAN_RX_FIFO0) > 0U)
     {
         if(HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, &rxHeader, rxData) != HAL_OK)
             return;
-        if(rxHeader.DataLength == FDCAN_DLC_BYTES_4)
-            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, GPIO_PIN_RESET);
     }
 }

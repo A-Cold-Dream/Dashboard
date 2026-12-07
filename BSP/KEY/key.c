@@ -13,11 +13,16 @@ static key_t keys[KEY_NUM] = {
     [KEY_2] = {.GPIOx = GPIOC, .pin = GPIO_PIN_13}
 };
 
+GPIO_PinState key_read_level(key_id_t id)
+{
+    return HAL_GPIO_ReadPin(keys[id].GPIOx, keys[id].pin);
+}
+
 key_event_t key_scan(key_id_t id)
 {
     key_t *key = &keys[id];
     TickType_t now = xTaskGetTickCount();
-    uint8_t key_low = (HAL_GPIO_ReadPin(key->GPIOx, key->pin) == GPIO_PIN_RESET);
+    uint8_t key_low = (key_read_level(id) == GPIO_PIN_RESET);
     key_event_t event = {.id = id, .action = KEY_EVT_NONE};
 
     switch (key->state) {

@@ -32,6 +32,7 @@ typedef struct{
 #define KEY_DEBOUNCE_MS     20
 #define KEY_LONG_MS         800
 
+GPIO_PinState key_read_level(key_id_t id);
 key_event_t key_scan(key_id_t id);
 
 #endif
