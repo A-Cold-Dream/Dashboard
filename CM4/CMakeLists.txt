@@ -56,6 +56,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
     ${CMAKE_CURRENT_SOURCE_DIR}/../APP/Tasks
     ${CMAKE_CURRENT_SOURCE_DIR}/../BSP/KEY
+    ${CMAKE_CURRENT_SOURCE_DIR}/../System
 )
 
 # Add sources to executable
@@ -64,6 +65,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../APP/Tasks/can_app.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../APP/Tasks/adc_app.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../BSP/KEY/key.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../System/system_init.c
 )
 
 # Link directories setup

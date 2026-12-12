@@ -64,6 +64,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
     ${CMAKE_CURRENT_SOURCE_DIR}/../Components/Display/LCD
     ${CMAKE_CURRENT_SOURCE_DIR}/../Components/Display/TOUCH
+    ${CMAKE_CURRENT_SOURCE_DIR}/../System
     "${LVGL_DIR}"
     "${MYUI_DIR}/generated"
     "${MYUI_DIR}/custom"
@@ -75,6 +76,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../Components/Display/LCD/LCD.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../Components/Display/TOUCH/touch.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../Components/Display/LCD/lv_port_h757.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../System/system_init.c
     ${lvgl_sources}
     ${myui_sources}
 )

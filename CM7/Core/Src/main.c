@@ -29,6 +29,8 @@
 #include "lv_port_h757.h"
 #include "gg_utils.h"
 #include "custom.h"
+#include "system_init.h"
+#include "shared_adc.h"
 
 /* USER CODE END Includes */
 
@@ -90,6 +92,7 @@ int main(void)
   int16_t simulated_speed = 0;
   int16_t speed_step = 1;
   uint32_t last_speed_tick;
+  uint32_t last_trip_tick;
   /* USER CODE END 1 */
 /* USER CODE BEGIN Boot_Mode_Sequence_0 */
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
@@ -117,6 +120,10 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
+
+  // 唤醒 CM4 前清掉上次的电压，负值表示还没有收到首组采样。
+  SHARED_ADC_VALUE = -1.0f;
+  __DMB();
 
   /* USER CODE END Init */
 
@@ -156,11 +163,15 @@ Error_Handler();
   MX_SPI4_Init();
   /* USER CODE BEGIN 2 */
 
+  system_init_M7();
+
   if (H757_LVGL_Init() != HAL_OK) Error_Handler();
   setup_ui(&guider_ui);
   custom_init(&guider_ui);
   custom_set_speed(&guider_ui, simulated_speed);
+  custom_set_trip(&guider_ui, SHARED_ADC_VALUE);
   last_speed_tick = HAL_GetTick();
+  last_trip_tick = last_speed_tick;
 
   /* USER CODE END 2 */
 
@@ -182,6 +193,13 @@ Error_Handler();
       {
         speed_step = -speed_step;
       }
+    }
+
+    // 每 100 ms 从 SRAM4 读取一次 CM4 发布的电压，在 LVGL 主循环更新 TRIP。
+    if (now - last_trip_tick >= 100U)
+    {
+      last_trip_tick = now;
+      custom_set_trip(&guider_ui, SHARED_ADC_VALUE);
     }
 
     (void)lv_timer_handler();

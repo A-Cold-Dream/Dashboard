@@ -1,7 +1,8 @@
 CompileFlags:
   CompilationDatabase: CM4/build
 If:
-  PathMatch: (CM4|APP/Tasks|BSP/KEY|Middlewares/Third_Party/FreeRTOS)/.*
+  # System 由双核分别编译，编辑时默认使用包含 ADC 和 CAN 的 CM4 配置。
+  PathMatch: (CM4|APP/Tasks|BSP/KEY|Middlewares/Third_Party/FreeRTOS|System)/.*
 
 ---
 

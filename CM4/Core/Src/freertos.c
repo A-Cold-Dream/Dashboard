@@ -19,7 +19,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "FreeRTOS.h"
-#include "cmsis_os2.h"
+#include "projdefs.h"
 #include "task.h"
 #include "main.h"
 #include "cmsis_os.h"
@@ -29,7 +29,7 @@
 
 #include "key.h"
 #include "can_app.h"
-#include <sys/_types.h>
+#include "adc_app.h"
 
 /* USER CODE END Includes */
 
@@ -66,6 +66,13 @@ const osThreadAttr_t KeyTask_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
 };
+/* Definitions for ADCTask */
+osThreadId_t ADCTaskHandle;
+const osThreadAttr_t ADCTask_attributes = {
+  .name = "ADCTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal7,
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -74,6 +81,7 @@ const osThreadAttr_t KeyTask_attributes = {
 
 void StartCANTask(void *argument);
 void StartKeyTask(void *argument);
+void StartADCTask(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -109,6 +117,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of KeyTask */
   KeyTaskHandle = osThreadNew(StartKeyTask, NULL, &KeyTask_attributes);
+
+  /* creation of ADCTask */
+  ADCTaskHandle = osThreadNew(StartADCTask, NULL, &ADCTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -160,6 +171,26 @@ void StartKeyTask(void *argument)
     osDelay(pdMS_TO_TICKS(5));
   }
   /* USER CODE END StartKeyTask */
+}
+
+/* USER CODE BEGIN Header_StartADCTask */
+/**
+* @brief Function implementing the ADCTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartADCTask */
+void StartADCTask(void *argument)
+{
+  /* USER CODE BEGIN StartADCTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    adc_proc();
+
+    osDelay(pdMS_TO_TICKS(10));
+  }
+  /* USER CODE END StartADCTask */
 }
 
 /* Private application code --------------------------------------------------*/

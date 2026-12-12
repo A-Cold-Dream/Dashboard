@@ -1,12 +1,14 @@
 #MicroXplorer Configuration settings - do not modify
 ADC1.Channel-0\#ChannelRegularConversion=ADC_CHANNEL_7
-ADC1.ClockPrescaler=ADC_CLOCK_ASYNC_DIV1
-ADC1.IPParameters=Rank-0\#ChannelRegularConversion,master,Channel-0\#ChannelRegularConversion,SamplingTime-0\#ChannelRegularConversion,OffsetNumber-0\#ChannelRegularConversion,OffsetSignedSaturation-0\#ChannelRegularConversion,NbrOfConversionFlag,ClockPrescaler
+ADC1.ClockPrescaler=ADC_CLOCK_ASYNC_DIV8
+ADC1.ContinuousConvMode=ENABLE
+ADC1.ConversionDataManagement=ADC_CONVERSIONDATA_DMA_CIRCULAR
+ADC1.IPParameters=Rank-0\#ChannelRegularConversion,master,Channel-0\#ChannelRegularConversion,SamplingTime-0\#ChannelRegularConversion,OffsetNumber-0\#ChannelRegularConversion,OffsetSignedSaturation-0\#ChannelRegularConversion,NbrOfConversionFlag,ClockPrescaler,ContinuousConvMode,ConversionDataManagement
 ADC1.NbrOfConversionFlag=1
 ADC1.OffsetNumber-0\#ChannelRegularConversion=ADC_OFFSET_NONE
 ADC1.OffsetSignedSaturation-0\#ChannelRegularConversion=DISABLE
 ADC1.Rank-0\#ChannelRegularConversion=1
-ADC1.SamplingTime-0\#ChannelRegularConversion=ADC_SAMPLETIME_1CYCLE_5
+ADC1.SamplingTime-0\#ChannelRegularConversion=ADC_SAMPLETIME_810CYCLES_5
 ADC1.master=1
 CAD.formats=
 CAD.pinconfig=
@@ -53,7 +55,7 @@ FDCAN1.StdFiltersNbr=1
 FDCAN1.TxFifoQueueElmtsNbr=32
 FREERTOS_M4.FootprintOK=true
 FREERTOS_M4.IPParameters=Tasks01,configMINIMAL_STACK_SIZE,FootprintOK
-FREERTOS_M4.Tasks01=CANTask,24,256,StartCANTask,Default,NULL,Dynamic,NULL,NULL;KeyTask,25,128,StartKeyTask,Default,NULL,Dynamic,NULL,NULL
+FREERTOS_M4.Tasks01=CANTask,24,256,StartCANTask,Default,NULL,Dynamic,NULL,NULL;KeyTask,25,128,StartKeyTask,Default,NULL,Dynamic,NULL,NULL;ADCTask,23,128,StartADCTask,Default,NULL,Dynamic,NULL,NULL
 FREERTOS_M4.configMINIMAL_STACK_SIZE=64
 File.Version=6
 GPIO.groupedBy=Group By Peripherals
