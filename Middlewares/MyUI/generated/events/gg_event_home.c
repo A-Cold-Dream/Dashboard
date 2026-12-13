@@ -17,16 +17,49 @@
  *
  * Tool            : GUI Guider
  * Version         : 2.0.1
- * Generated on    : 2026/12/5
+ * Generated on    : 2026/12/12
  * ------------------------------------------------------------------------------
  */
 
 #include "gg_event.h"
 #include "custom.h"
 
-// No event handlers
+static void screen_event_handler(lv_event_t * e)
+{
+    gg_ui_t * ui = lv_event_get_user_data(e);
+
+    lv_event_code_t code = lv_event_get_code(e);
+
+    switch(code) {
+        case LV_EVENT_GESTURE: {
+            lv_indev_t * indev = lv_event_get_indev(e);
+            if(indev != NULL) {
+                switch(lv_indev_get_gesture_dir(indev)) {
+                    case LV_DIR_LEFT: {
+                        gg_screen_load_cfg_t cfg = {
+                            .scr       = &ui->information.screen,
+                            .setup_fn  = setup_information,
+                            .anim_type = LV_SCREEN_LOAD_ANIM_MOVE_LEFT,
+                            .time      = 255,
+                            .delay     = 0,
+                            .auto_del  = false,
+                        };
+                        gg_load_screen_animation(ui, &cfg);
+
+                        break;
+                    }
+                    default:
+                        break;
+                }
+            }
+            break;
+        }
+        default:
+            break;
+    }
+}
 
 void gg_event_init_home(gg_ui_t * ui)
 {
-    // No event callbacks
+    lv_obj_add_event_cb(ui->home.screen, screen_event_handler, LV_EVENT_ALL, ui);
 }

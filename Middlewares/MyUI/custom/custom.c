@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include "lvgl.h"
 #include "custom.h"
+#include "shared_key.h"
 
 /*********************
  *      DEFINES
@@ -58,5 +59,32 @@ void custom_set_trip(gg_ui_t *ui, float voltage)
     /* LVGL 未启用浮点格式化，先四舍五入到 0.01 V，再分别显示整数和小数。 */
     unsigned int centivolts = (unsigned int)(voltage * 100.0f + 0.5f);
     lv_label_set_text_fmt(ui->home.TRIP, "%u.%02u V", centivolts / 100U, centivolts % 100U);
+}
+
+void custom_set_keys(gg_ui_t *ui, uint32_t keys, uint32_t leds)
+{
+    static uint32_t last_gear = UINT32_MAX;
+    static uint32_t last_leds = UINT32_MAX;
+    uint32_t gear = keys & KEY_GEAR_MASK;
+
+    // 仅在挡位变化时更新文字，中位或两个触点同时接通显示 N。
+    if(gear != last_gear)
+    {
+        last_gear = gear;
+        if(gear == KEY_DRIVE_DOWN)
+            lv_label_set_text_static(ui->home.Gear, "D");
+        else if(gear == KEY_REVERSE_DOWN)
+            lv_label_set_text_static(ui->home.Gear, "R");
+        else
+            lv_label_set_text_static(ui->home.Gear, "N");
+    }
+
+    // 箭头跟随实体灯的亮灭，闪烁时间统一由 CM4 控制。
+    if(leds != last_leds)
+    {
+        last_leds = leds;
+        lv_obj_set_flag(ui->home.Left_Turn_Signa, LV_OBJ_FLAG_HIDDEN, (leds & TURN_LEFT) == 0);
+        lv_obj_set_flag(ui->home.Right_Turn_Signal, LV_OBJ_FLAG_HIDDEN, (leds & TURN_RIGHT) == 0);
+    }
 }
 

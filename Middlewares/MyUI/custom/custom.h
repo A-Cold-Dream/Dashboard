@@ -20,6 +20,7 @@ void custom_init(gg_ui_t *ui);
 void custom_set_speed(gg_ui_t *ui, int16_t speed_kmh);
 /* 在 TRIP 位置显示摇杆电压，单位为 V。 */
 void custom_set_trip(gg_ui_t *ui, float voltage);
+void custom_set_keys(gg_ui_t *ui, uint32_t keys, uint32_t leds);
 
 #ifdef __cplusplus
 }

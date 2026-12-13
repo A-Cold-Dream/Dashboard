@@ -17,7 +17,7 @@
  *
  * Tool            : GUI Guider
  * Version         : 2.0.1
- * Generated on    : 2026/12/5
+ * Generated on    : 2026/12/12
  * ------------------------------------------------------------------------------
  */
 
@@ -30,6 +30,7 @@ extern "C" {
 #include "lvgl.h"
 
 LV_FONT_DECLARE(lv_font_montserratMedium_14);
+LV_FONT_DECLARE(lv_font_montserratMedium_18);
 
 #ifdef __cplusplus
 }

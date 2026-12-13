@@ -3,6 +3,7 @@
 
 uint32_t dma_buff[ADC_SAMPLE_COUNT];
 float adc_value;
+uint16_t adc_raw;
 
 static uint32_t first_half_sum;
 static volatile uint32_t adc_sum = UINT32_MAX;
@@ -39,5 +40,6 @@ void adc_proc(void)
 
     // ADC1 为 16 位，按 3.3 V 参考电压换算后一次写入共享内存。
     adc_value = (float)sum * 3.3f / (ADC_SAMPLE_COUNT * 65535.0f);
-    SHARED_ADC_VALUE = adc_value;
+    adc_raw = sum / ADC_SAMPLE_COUNT;
+    SHARED_ADC_VALUE = adc_raw;
 }

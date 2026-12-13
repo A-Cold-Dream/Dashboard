@@ -1,5 +1,7 @@
 #include "can_app.h"
 
+//报文依次发送：adc采样值，开关位置，
+
 void FDCAN_Filter_Init(void)
 {
     // 将 G4 的标准应答帧 0x124 放入接收 FIFO0。

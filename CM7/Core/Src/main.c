@@ -31,6 +31,7 @@
 #include "custom.h"
 #include "system_init.h"
 #include "shared_adc.h"
+#include "shared_key.h"
 
 /* USER CODE END Includes */
 
@@ -93,6 +94,7 @@ int main(void)
   int16_t speed_step = 1;
   uint32_t last_speed_tick;
   uint32_t last_trip_tick;
+  uint32_t last_key_tick;
   /* USER CODE END 1 */
 /* USER CODE BEGIN Boot_Mode_Sequence_0 */
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
@@ -121,8 +123,10 @@ int main(void)
 
   /* USER CODE BEGIN Init */
 
-  // 唤醒 CM4 前清掉上次的电压，负值表示还没有收到首组采样。
+  // 唤醒 CM4 前初始化共享数据，默认空挡、转向灯关闭。
   SHARED_ADC_VALUE = -1.0f;
+  SHARED_KEY_STATE = 0;
+  SHARED_TURN_LEDS = 0;
   __DMB();
 
   /* USER CODE END Init */
@@ -170,8 +174,10 @@ Error_Handler();
   custom_init(&guider_ui);
   custom_set_speed(&guider_ui, simulated_speed);
   custom_set_trip(&guider_ui, SHARED_ADC_VALUE);
+  custom_set_keys(&guider_ui, SHARED_KEY_STATE, SHARED_TURN_LEDS);
   last_speed_tick = HAL_GetTick();
   last_trip_tick = last_speed_tick;
+  last_key_tick = last_speed_tick;
 
   /* USER CODE END 2 */
 
@@ -200,6 +206,13 @@ Error_Handler();
     {
       last_trip_tick = now;
       custom_set_trip(&guider_ui, SHARED_ADC_VALUE);
+    }
+
+    // 读取 CM4 的挡位和灯光状态，界面更新只在 M7 主循环执行。
+    if (now - last_key_tick >= 20U)
+    {
+      last_key_tick = now;
+      custom_set_keys(&guider_ui, SHARED_KEY_STATE, SHARED_TURN_LEDS);
     }
 
     (void)lv_timer_handler();

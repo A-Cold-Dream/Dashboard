@@ -56,6 +56,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
     ${CMAKE_CURRENT_SOURCE_DIR}/../APP/Tasks
     ${CMAKE_CURRENT_SOURCE_DIR}/../BSP/KEY
+    ${CMAKE_CURRENT_SOURCE_DIR}/../BSP/LED
     ${CMAKE_CURRENT_SOURCE_DIR}/../System
 )
 
@@ -64,7 +65,10 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
     ${CMAKE_CURRENT_SOURCE_DIR}/../APP/Tasks/can_app.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../APP/Tasks/adc_app.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../APP/Tasks/key_app.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../APP/Tasks/led_app.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../BSP/KEY/key.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../BSP/LED/led.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../System/system_init.c
 )
 

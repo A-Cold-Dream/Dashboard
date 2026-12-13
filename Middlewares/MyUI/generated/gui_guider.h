@@ -17,7 +17,7 @@
  *
  * Tool            : GUI Guider
  * Version         : 2.0.1
- * Generated on    : 2026/12/5
+ * Generated on    : 2026/12/12
  * ------------------------------------------------------------------------------
  */
 
@@ -58,10 +58,22 @@ typedef struct {
 } gg_home_t;
 
 typedef struct {
+    lv_obj_t * screen;
+    lv_obj_t * label_5;
+    lv_obj_t * label_4;
+    lv_obj_t * right;
+    lv_obj_t * left;
+    lv_obj_t * line_2;
+    lv_obj_t * Top;
+    lv_obj_t * line_1;
+} gg_information_t;
+
+typedef struct {
     gg_layer_sys_t layer_sys;
     gg_layer_top_t layer_top;
     gg_layer_bottom_t layer_bottom;
     gg_home_t home;
+    gg_information_t information;
 } gg_ui_t;
 
 typedef struct {
@@ -79,6 +91,7 @@ void setup_layer_sys(gg_ui_t * ui);
 void setup_layer_top(gg_ui_t * ui);
 void setup_layer_bottom(gg_ui_t * ui);
 void setup_home(gg_ui_t * ui);
+void setup_information(gg_ui_t * ui);
 
 #ifdef __cplusplus
 }

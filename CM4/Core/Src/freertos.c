@@ -19,7 +19,6 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "FreeRTOS.h"
-#include "projdefs.h"
 #include "task.h"
 #include "main.h"
 #include "cmsis_os.h"
@@ -27,7 +26,8 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
-#include "key.h"
+#include "key_app.h"
+#include "led_app.h"
 #include "can_app.h"
 #include "adc_app.h"
 
@@ -64,14 +64,26 @@ osThreadId_t KeyTaskHandle;
 const osThreadAttr_t KeyTask_attributes = {
   .name = "KeyTask",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal1,
+  .priority = (osPriority_t) osPriorityBelowNormal7,
 };
 /* Definitions for ADCTask */
 osThreadId_t ADCTaskHandle;
 const osThreadAttr_t ADCTask_attributes = {
   .name = "ADCTask",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityBelowNormal7,
+  .priority = (osPriority_t) osPriorityBelowNormal6,
+};
+/* Definitions for LedTask */
+osThreadId_t LedTaskHandle;
+const osThreadAttr_t LedTask_attributes = {
+  .name = "LedTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
+/* Definitions for KeyQueue */
+osMessageQueueId_t KeyQueueHandle;
+const osMessageQueueAttr_t KeyQueue_attributes = {
+  .name = "KeyQueue"
 };
 
 /* Private function prototypes -----------------------------------------------*/
@@ -82,6 +94,7 @@ const osThreadAttr_t ADCTask_attributes = {
 void StartCANTask(void *argument);
 void StartKeyTask(void *argument);
 void StartADCTask(void *argument);
+void StartLedTask(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -107,8 +120,12 @@ void MX_FREERTOS_Init(void) {
   /* start timers, add new ones, ... */
   /* USER CODE END RTOS_TIMERS */
 
+  /* Create the queue(s) */
+  /* creation of KeyQueue */
+  KeyQueueHandle = osMessageQueueNew (8, sizeof(key_t), &KeyQueue_attributes);
+
   /* USER CODE BEGIN RTOS_QUEUES */
-  /* add queues, ... */
+
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -120,6 +137,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of ADCTask */
   ADCTaskHandle = osThreadNew(StartADCTask, NULL, &ADCTask_attributes);
+
+  /* creation of LedTask */
+  LedTaskHandle = osThreadNew(StartLedTask, NULL, &LedTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -162,13 +182,13 @@ void StartCANTask(void *argument)
 void StartKeyTask(void *argument)
 {
   /* USER CODE BEGIN StartKeyTask */
+  TickType_t last_wake = xTaskGetTickCount();
   /* Infinite loop */
   for(;;)
   {
-    // 将两路拨挡电平同步到对应的 LED，触点接地时亮灯。
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_1, key_read_level(KEY_1));
-    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, key_read_level(KEY_2));
-    osDelay(pdMS_TO_TICKS(5));
+    //每5ms扫描按键、消抖并发送事件
+    key_proc();
+    vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(5));
   }
   /* USER CODE END StartKeyTask */
 }
@@ -191,6 +211,25 @@ void StartADCTask(void *argument)
     osDelay(pdMS_TO_TICKS(10));
   }
   /* USER CODE END StartADCTask */
+}
+
+/* USER CODE BEGIN Header_StartLedTask */
+/**
+* @brief Function implementing the LedTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartLedTask */
+void StartLedTask(void *argument)
+{
+  /* USER CODE BEGIN StartLedTask */
+  LED_init();
+  /* Infinite loop */
+  for(;;)
+  {
+    led_proc();
+  }
+  /* USER CODE END StartLedTask */
 }
 
 /* Private application code --------------------------------------------------*/

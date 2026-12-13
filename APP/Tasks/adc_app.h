@@ -8,6 +8,7 @@
 
 extern uint32_t dma_buff[ADC_SAMPLE_COUNT];
 extern float adc_value;
+extern uint16_t adc_raw;
 
 void adc_proc(void);
 

@@ -1,71 +1,36 @@
 #include "key.h"
 
-typedef struct{
-    GPIO_TypeDef *GPIOx;
-    uint16_t pin;
-    key_state_t state;
-    TickType_t TimeEnter;
-    uint8_t LongPress;
-} key_t;
+key_t KEY[KEY_NUM] = {
+    [KEY_D]     = {.config = {KEY_D,     GPIOE, GPIO_PIN_3}},
+    [KEY_R]     = {.config = {KEY_R,     GPIOC, GPIO_PIN_13}},
+    [KEY_Right] = {.config = {KEY_Right, GPIOI, GPIO_PIN_14}},
+    [KEY_Left]  = {.config = {KEY_Left,  GPIOI, GPIO_PIN_13}}
+};//按键初始化
 
-static key_t keys[KEY_NUM] = {
-    [KEY_1] = {.GPIOx = GPIOE, .pin = GPIO_PIN_3},
-    [KEY_2] = {.GPIOx = GPIOC, .pin = GPIO_PIN_13}
-};
-
-GPIO_PinState key_read_level(key_id_t id)
+key_event key_scan(key_id id)
 {
-    return HAL_GPIO_ReadPin(keys[id].GPIOx, keys[id].pin);
-}
+    key_t *key = &KEY[id];
+    uint32_t now = HAL_GetTick();
+    key_status sample = (HAL_GPIO_ReadPin(key ->config.GPIO, key ->config.PIN) == GPIO_PIN_RESET) ? KEY_PRESSED : KEY_RELEASED;
 
-key_event_t key_scan(key_id_t id)
-{
-    key_t *key = &keys[id];
-    TickType_t now = xTaskGetTickCount();
-    uint8_t key_low = (key_read_level(id) == GPIO_PIN_RESET);
-    key_event_t event = {.id = id, .action = KEY_EVT_NONE};
-
-    switch (key->state) {
-    case KEY_IDLE:
-        if(key_low){
-            key->state = KEY_DEBOUNCE_DOWN;
-            key->TimeEnter = now;
-        }
-    break;
-    case KEY_DEBOUNCE_DOWN:
-        if((now - key->TimeEnter) >= pdMS_TO_TICKS(KEY_DEBOUNCE_MS)){
-            if(key_low){
-                key->state = KEY_PRESSED;
-                key->LongPress = 0;
-            }
-            else {
-                key->state = KEY_IDLE;
-            }
-        }
-    break;
-    case KEY_PRESSED:
-        if(!key_low){
-            key->state = KEY_DEBOUNCE_UP;
-            key->TimeEnter = now;
-        }
-        else if (!key->LongPress && (now - key->TimeEnter) >= pdMS_TO_TICKS(KEY_LONG_MS)) {
-            event.action = KEY_EVT_LONG;
-            key->LongPress = 1;
-        }
-    break;
-    case KEY_DEBOUNCE_UP:
-        if((now - key->TimeEnter) >= pdMS_TO_TICKS(KEY_DEBOUNCE_MS)){
-            if(key_low){
-                key->state = KEY_PRESSED;
-                key->TimeEnter = now;
-            }
-            else {
-                key->state = KEY_IDLE;
-                if(!key->LongPress)
-                    event.action = KEY_EVT_SHORT;
-            }
-        }
-    break;
+    //每个按键独立消抖，采样电平发生变化就重新计时
+    key ->event = KEY_EVENT_NONE;
+    if(key ->last_sample != sample)
+    {
+        key ->last_sample = sample;
+        key ->change_time = now;
     }
-    return event;
+    else if(key ->status != sample && now - key ->change_time >= KEY_DEBOUNCE_TIME)
+    {
+        //稳定状态只在变化时更新一次，按住期间不重复产生按下事件
+        key ->status = sample;
+        if(key ->status == KEY_PRESSED)
+        {
+            key ->press_time = now;
+            key ->event = KEY_EVENT_DOWN;
+        }
+        else
+            key ->event = KEY_EVENT_UP;
+    }
+    return key ->event;
 }
