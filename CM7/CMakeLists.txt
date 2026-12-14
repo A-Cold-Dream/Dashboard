@@ -42,6 +42,8 @@ include("mx-generated.cmake")
 set(LVGL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../Middlewares/Third_Party/LVGL")
 set(MYUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../Middlewares/MyUI")
 file(GLOB_RECURSE lvgl_sources CONFIGURE_DEPENDS "${LVGL_DIR}/src/*.c")
+# Debug 下只优化 LVGL 库，保留应用和底驱的单步调试。
+set_source_files_properties(${lvgl_sources} PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:Debug>:-Os>")
 file(GLOB_RECURSE myui_sources CONFIGURE_DEPENDS
     "${MYUI_DIR}/generated/*.c"
     "${MYUI_DIR}/custom/*.c"
@@ -84,6 +86,11 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined library search paths
 )
+
+# 先声明 AXI SRAM，让链接器在用量报告中单独列出 DMA 缓冲。
+set(LCD_DMA_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/lcd_dma.ld")
+string(PREPEND CMAKE_EXE_LINKER_FLAGS "-T \"${LCD_DMA_SCRIPT}\" ")
+set_property(TARGET ${CMAKE_PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS "${LCD_DMA_SCRIPT}")
 
 # Add linked libraries
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE

@@ -15,7 +15,8 @@
 #include "lvgl.h"
 #include "custom.h"
 #include "shared_data.h"
-
+#include "lv_port_h757.h"
+#include "src/widgets/label/lv_label.h"
 /*********************
  *      DEFINES
  *********************/
@@ -42,23 +43,27 @@ void custom_init(gg_ui_t *ui)
     lv_obj_set_style_text_font(ui->home.TRIP, &lv_font_montserrat_14, LV_PART_MAIN);
 }
 
-void custom_set_speed(gg_ui_t *ui, int16_t speed_kmh)
+void custom_set_speed(gg_ui_t *ui, float speed_kmh)
 {
     /* 原图针尖朝右，零刻度在 140°，每 1 km/h 顺时针转 1.3°。 */
-    lv_image_set_rotation(ui->home.Pointer, 1400 + 13 * speed_kmh);
+    lv_image_set_rotation(ui->home.Pointer, 1400 + (int32_t)(13.0f * speed_kmh + 0.5f));
 }
 
 void custom_set_trip(gg_ui_t *ui, float adc_value)
 {
-    if (adc_value < 0.0f)
+    /* 只在显示值变化时重绘 TRIP。 */
+    static int last_centivolts = -2;
+    int centivolts = adc_value < 0.0f ? -1 : (int)(adc_value / 65535.0f * 330.0f + 0.5f);
+    if (centivolts == last_centivolts) return;
+    last_centivolts = centivolts;
+    if (centivolts < 0)
     {
         lv_label_set_text(ui->home.TRIP, "--.-- V");
         return;
     }
 
-    /* 16 位 ADC 满量程为 3.30 V，直接换算成 0.01 V 的整数显示。 */
-    unsigned int centivolts = (unsigned int)(adc_value / 65535.0f * 330.0f + 0.5f);
     lv_label_set_text_fmt(ui->home.TRIP, "%u.%02u V", centivolts / 100U, centivolts % 100U);
+    lv_label_set_text_fmt(ui->home.POWER, "%2u fps",lcd_fps);
 }
 
 void custom_set_keys(gg_ui_t *ui, uint32_t keys, uint32_t leds)

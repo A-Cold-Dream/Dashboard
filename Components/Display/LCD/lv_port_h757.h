@@ -9,6 +9,7 @@ extern "C" {
 
 /* Enable H757_USE_LVGL on CM7. Call once after CubeMX peripheral init. */
 HAL_StatusTypeDef H757_LVGL_Init(void);
+extern volatile uint32_t lcd_fps;
 
 #ifdef __cplusplus
 }

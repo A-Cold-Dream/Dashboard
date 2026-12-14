@@ -89,8 +89,8 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-  int16_t simulated_speed = 0;
-  int16_t speed_step = 1;
+  float simulated_speed = 0.0f;
+  uint32_t speed_phase = 0;
   uint32_t last_speed_tick;
   uint32_t last_trip_tick;
   uint32_t last_key_tick;
@@ -103,6 +103,11 @@ int main(void)
 
   /* MPU Configuration--------------------------------------------------------*/
   MPU_Config();
+
+  /* Enable the CPU Cache */
+
+  /* Enable I-Cache---------------------------------------------------------*/
+  SCB_EnableICache();
 
 /* USER CODE BEGIN Boot_Mode_Sequence_1 */
 #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
@@ -187,17 +192,15 @@ Error_Handler();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    /* 每 50 ms 改变 1 km/h，到 120 或 0 时换向，并将模拟车速送给表针。 */
+    /* 按实际经过的时间更新表针，保持 6 秒从 0 到 120，再用 6 秒回到 0。 */
     uint32_t now = HAL_GetTick();
-    if (now - last_speed_tick >= 50U)
+    uint32_t elapsed = now - last_speed_tick;
+    if (elapsed >= LV_DEF_REFR_PERIOD)
     {
       last_speed_tick = now;
-      simulated_speed += speed_step;
+      speed_phase = (speed_phase + elapsed) % 12000U;
+      simulated_speed = (speed_phase <= 6000U ? speed_phase : 12000U - speed_phase) / 50.0f;
       custom_set_speed(&guider_ui, simulated_speed);
-      if (simulated_speed == 120 || simulated_speed == 0)
-      {
-        speed_step = -speed_step;
-      }
     }
 
     // 每 100 ms 读取一次滤波后的 ADC 计数，在 TRIP 显示电压。

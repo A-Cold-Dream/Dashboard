@@ -1,7 +1,6 @@
 #ifndef SHARED_DATA_H
 #define SHARED_DATA_H
 
-#include "adc_app.h"
 #include "main.h"
 
 // 按键字的低四位与 key_id 一一对应，1 表示消抖后按下。

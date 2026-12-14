@@ -6,6 +6,8 @@
 #define LCD_DC(state) HAL_GPIO_WritePin(GPIOC, GPIO_PIN_3, (state))
 #define LCD_RST(state) HAL_GPIO_WritePin(GPIOH, GPIO_PIN_5, (state))
 
+static volatile HAL_StatusTypeDef dma_status = HAL_OK;
+
 /* Select the panel before sending the command. CS stays low until the caller
  * releases it, including across all pixel rows after RAMWR. */
 static HAL_StatusTypeDef StartCommand(uint8_t command)
@@ -93,6 +95,75 @@ static HAL_StatusTypeDef SetRange(uint8_t command, uint16_t start, uint16_t leng
   return WriteCommand(command, data, sizeof(data));
 }
 
+static HAL_StatusTypeDef StartWindow(uint16_t x, uint16_t y, uint16_t width, uint16_t height)
+{
+  if (dma_status == HAL_BUSY) return HAL_BUSY;
+  if (width == 0U || height == 0U || x >= LCD_WIDTH || y >= LCD_HEIGHT ||
+      width > LCD_WIDTH - x || height > LCD_HEIGHT - y) return HAL_ERROR;
+
+  HAL_StatusTypeDef status = SetRange(0x2A, x, width);
+  if (status == HAL_OK) status = SetRange(0x2B, y, height);
+  if (status == HAL_OK) status = StartCommand(0x2C);
+  if (status != HAL_OK) LCD_CS(GPIO_PIN_SET);
+  return status;
+}
+
+HAL_StatusTypeDef LCD_WritePixels_DMA(uint16_t x, uint16_t y, uint16_t width,
+                                      uint16_t height, const uint8_t *pixels)
+{
+  uint32_t size = (uint32_t)width * height * 2U;
+  if (pixels == NULL || size > UINT16_MAX) return HAL_ERROR;
+
+  HAL_StatusTypeDef status = StartWindow(x, y, width, height);
+  if (status != HAL_OK) return status;
+
+  // 命令用轮询，整块像素只启动一次 DMA，发送结束前保持片选有效。
+  dma_status = HAL_BUSY;
+  __DSB();
+  status = HAL_SPI_Transmit_DMA(&hspi4, pixels, (uint16_t)size);
+  if (status != HAL_OK)
+  {
+    LCD_CS(GPIO_PIN_SET);
+    dma_status = HAL_ERROR;
+  }
+  return status;
+}
+
+static void FinishDMA(HAL_StatusTypeDef status)
+{
+  LCD_CS(GPIO_PIN_SET);
+  dma_status = status;
+  __SEV();
+}
+
+void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *spi)
+{
+  // H7 在 SPI 的 EOT 中断中通知最后一位已发完。
+  if (spi == &hspi4 && dma_status == HAL_BUSY) FinishDMA(HAL_OK);
+}
+
+void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *spi)
+{
+  if (spi == &hspi4 && dma_status == HAL_BUSY) FinishDMA(HAL_ERROR);
+}
+
+HAL_StatusTypeDef LCD_WaitDMA(void)
+{
+  uint32_t start = HAL_GetTick();
+  while (dma_status == HAL_BUSY)
+  {
+    // 一块 12 行数据在 15 MHz 下约需 4.1 ms，异常时避免卡住界面。
+    if (HAL_GetTick() - start >= 50U)
+    {
+      HAL_SPI_Abort(&hspi4);
+      FinishDMA(HAL_TIMEOUT);
+      break;
+    }
+    __WFE();
+  }
+  return dma_status;
+}
+
 HAL_StatusTypeDef LCD_WriteRGB565(uint16_t x, uint16_t y, uint16_t width,
                                  uint16_t height, const void *pixels,
                                  uint32_t stride_bytes)
@@ -103,15 +174,10 @@ HAL_StatusTypeDef LCD_WriteRGB565(uint16_t x, uint16_t y, uint16_t width,
   uint16_t i, j;
   HAL_StatusTypeDef status;
 
-  if (pixels == NULL || width == 0U || height == 0U ||
-      x >= LCD_WIDTH || y >= LCD_HEIGHT || width > LCD_WIDTH - x ||
-      height > LCD_HEIGHT - y || stride_bytes < row_bytes) return HAL_ERROR;
+  if (pixels == NULL || stride_bytes < row_bytes) return HAL_ERROR;
 
-  status = SetRange(0x2A, x, width);
+  status = StartWindow(x, y, width, height);
   if (status != HAL_OK) return status;
-  status = SetRange(0x2B, y, height);
-  if (status != HAL_OK) return status;
-  status = StartCommand(0x2C);
   for (i = 0U; i < height && status == HAL_OK; i++)
   {
     for (j = 0U; j < row_bytes; j += 2U)

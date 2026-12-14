@@ -16,8 +16,8 @@ extern "C" {
 #include "../generated/gui_guider.h"
 
 void custom_init(gg_ui_t *ui);
-/* 按表盘刻度更新指针，车速单位为 km/h，量程为 0～200。 */
-void custom_set_speed(gg_ui_t *ui, int16_t speed_kmh);
+/* 保留小数车速，让表针在相邻刻度间平滑转动。 */
+void custom_set_speed(gg_ui_t *ui, float speed_kmh);
 /* 将滤波后的 ADC 计数换算为电压，在 TRIP 位置显示。 */
 void custom_set_trip(gg_ui_t *ui, float adc_value);
 void custom_set_keys(gg_ui_t *ui, uint32_t keys, uint32_t leds);

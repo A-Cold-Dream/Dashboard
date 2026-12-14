@@ -23,6 +23,11 @@ HAL_StatusTypeDef LCD_WriteRGB565(uint16_t x, uint16_t y, uint16_t width,
                                  uint16_t height, const void *pixels,
                                  uint32_t stride_bytes);
 
+/* DMA 发送连续的 RGB565 大端像素，LCD_WaitDMA 返回后才能复用缓冲区。 */
+HAL_StatusTypeDef LCD_WritePixels_DMA(uint16_t x, uint16_t y, uint16_t width,
+                                      uint16_t height, const uint8_t *pixels);
+HAL_StatusTypeDef LCD_WaitDMA(void);
+
 #ifdef __cplusplus
 }
 #endif
