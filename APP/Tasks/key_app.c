@@ -1,5 +1,5 @@
 #include "key_app.h"
-#include "shared_key.h"
+#include "shared_data.h"
 
 void key_proc(void)
 {
@@ -12,7 +12,7 @@ void key_proc(void)
         if(KEY[id].status == KEY_PRESSED)
             state |= 1U << id;
     }
-    SHARED_KEY_STATE = state;
+    SHARED_DATA.key_state = state;
 
     //队列复制事件发生时的整个 key_t，下一轮扫描不会改掉队列中的事件
     for(key_id id = KEY_D; id < KEY_NUM; id++)

@@ -14,7 +14,7 @@
 #include <stdio.h>
 #include "lvgl.h"
 #include "custom.h"
-#include "shared_key.h"
+#include "shared_data.h"
 
 /*********************
  *      DEFINES
@@ -48,16 +48,16 @@ void custom_set_speed(gg_ui_t *ui, int16_t speed_kmh)
     lv_image_set_rotation(ui->home.Pointer, 1400 + 13 * speed_kmh);
 }
 
-void custom_set_trip(gg_ui_t *ui, float voltage)
+void custom_set_trip(gg_ui_t *ui, float adc_value)
 {
-    if (voltage < 0.0f)
+    if (adc_value < 0.0f)
     {
         lv_label_set_text(ui->home.TRIP, "--.-- V");
         return;
     }
 
-    /* LVGL 未启用浮点格式化，先四舍五入到 0.01 V，再分别显示整数和小数。 */
-    unsigned int centivolts = (unsigned int)(voltage * 100.0f + 0.5f);
+    /* 16 位 ADC 满量程为 3.30 V，直接换算成 0.01 V 的整数显示。 */
+    unsigned int centivolts = (unsigned int)(adc_value / 65535.0f * 330.0f + 0.5f);
     lv_label_set_text_fmt(ui->home.TRIP, "%u.%02u V", centivolts / 100U, centivolts % 100U);
 }
 

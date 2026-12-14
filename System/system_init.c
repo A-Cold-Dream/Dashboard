@@ -13,5 +13,6 @@ void system_init_M4(void)
 #elif defined(CORE_CM7)
 void system_init_M7(void)
 {
+    
 }
 #endif

@@ -1,9 +1,9 @@
 #include "led_app.h"
 #include "FreeRTOS.h"
 #include "key_app.h"
-#include "shared_key.h"
+#include "shared_data.h"
 
-#define LED_BLINK_TIME    500U
+#define LED_BLINK_TIME    500U//闪烁时间间隔
 
 static LED_t *turn_led;//当前选择的转向灯，NULL 表示关闭
 static uint32_t last_tick;
@@ -11,7 +11,7 @@ static uint32_t last_tick;
 static void gear_led_proc(void)
 {
     //只接通一个触点时显示对应挡位，中位和两个触点同时接通时都熄灭
-    uint32_t gear = SHARED_KEY_STATE & KEY_GEAR_MASK;
+    uint32_t gear = SHARED_DATA.key_state & KEY_GEAR_MASK;
     LED_OFF(&LED_port[LED_Drive]);
     LED_OFF(&LED_port[LED_Reverse]);
     if(gear == KEY_DRIVE_DOWN)
@@ -26,9 +26,9 @@ static void turn_led_switch(LED_t *port, uint32_t now)
     if(turn_led != NULL)
         LED_OFF(turn_led);
 
-    if(turn_led == port)
+    if(turn_led == port)//指针相同时被执行表示再次按下需要关闭
         turn_led = NULL;
-    else
+    else//指针不同表示需要打开
     {
         turn_led = port;
         LED_ON(turn_led);
@@ -74,9 +74,9 @@ void led_proc(void)
 
     //M7 读取实际亮灭状态，仪表箭头与外部转向灯同步
     if(LED_port[LED_L].LED_State)
-        SHARED_TURN_LEDS = TURN_LEFT;
+        SHARED_DATA.turn_leds = TURN_LEFT;
     else if(LED_port[LED_R].LED_State)
-        SHARED_TURN_LEDS = TURN_RIGHT;
+        SHARED_DATA.turn_leds = TURN_RIGHT;
     else
-        SHARED_TURN_LEDS = 0;
+        SHARED_DATA.turn_leds = 0;
 }

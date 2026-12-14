@@ -30,8 +30,7 @@
 #include "gg_utils.h"
 #include "custom.h"
 #include "system_init.h"
-#include "shared_adc.h"
-#include "shared_key.h"
+#include "shared_data.h"
 
 /* USER CODE END Includes */
 
@@ -124,9 +123,9 @@ int main(void)
   /* USER CODE BEGIN Init */
 
   // 唤醒 CM4 前初始化共享数据，默认空挡、转向灯关闭。
-  SHARED_ADC_VALUE = -1.0f;
-  SHARED_KEY_STATE = 0;
-  SHARED_TURN_LEDS = 0;
+  SHARED_DATA.key_state = 0;
+  SHARED_DATA.turn_leds = 0;
+  SHARED_DATA.adc_value = -1.0f;
   __DMB();
 
   /* USER CODE END Init */
@@ -173,8 +172,8 @@ Error_Handler();
   setup_ui(&guider_ui);
   custom_init(&guider_ui);
   custom_set_speed(&guider_ui, simulated_speed);
-  custom_set_trip(&guider_ui, SHARED_ADC_VALUE);
-  custom_set_keys(&guider_ui, SHARED_KEY_STATE, SHARED_TURN_LEDS);
+  custom_set_trip(&guider_ui, SHARED_DATA.adc_value);
+  custom_set_keys(&guider_ui, SHARED_DATA.key_state, SHARED_DATA.turn_leds);
   last_speed_tick = HAL_GetTick();
   last_trip_tick = last_speed_tick;
   last_key_tick = last_speed_tick;
@@ -201,18 +200,18 @@ Error_Handler();
       }
     }
 
-    // 每 100 ms 从 SRAM4 读取一次 CM4 发布的电压，在 LVGL 主循环更新 TRIP。
+    // 每 100 ms 读取一次滤波后的 ADC 计数，在 TRIP 显示电压。
     if (now - last_trip_tick >= 100U)
     {
       last_trip_tick = now;
-      custom_set_trip(&guider_ui, SHARED_ADC_VALUE);
+      custom_set_trip(&guider_ui, SHARED_DATA.adc_value);
     }
 
     // 读取 CM4 的挡位和灯光状态，界面更新只在 M7 主循环执行。
     if (now - last_key_tick >= 20U)
     {
       last_key_tick = now;
-      custom_set_keys(&guider_ui, SHARED_KEY_STATE, SHARED_TURN_LEDS);
+      custom_set_keys(&guider_ui, SHARED_DATA.key_state, SHARED_DATA.turn_leds);
     }
 
     (void)lv_timer_handler();

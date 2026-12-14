@@ -6,7 +6,6 @@
 
 extern osMessageQueueId_t KeyQueueHandle;
 
-void key_queue_init(void);
 void key_proc(void);
 
 #endif

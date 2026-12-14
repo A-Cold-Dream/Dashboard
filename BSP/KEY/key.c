@@ -20,7 +20,7 @@ key_event key_scan(key_id id)
         key ->last_sample = sample;
         key ->change_time = now;
     }
-    else if(key ->status != sample && now - key ->change_time >= KEY_DEBOUNCE_TIME)
+    else if(key ->status != sample && now - key ->change_time >= KEY_DEBOUNCE_TIME)//没有变化就判断状态受否改变，稳定时间是否达到消抖时间
     {
         //稳定状态只在变化时更新一次，按住期间不重复产生按下事件
         key ->status = sample;
