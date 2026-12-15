@@ -85,6 +85,11 @@ osMessageQueueId_t KeyQueueHandle;
 const osMessageQueueAttr_t KeyQueue_attributes = {
   .name = "KeyQueue"
 };
+/* Definitions for CanRxQueue */
+osMessageQueueId_t CanRxQueueHandle;
+const osMessageQueueAttr_t CanRxQueue_attributes = {
+  .name = "CanRxQueue"
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -124,6 +129,9 @@ void MX_FREERTOS_Init(void) {
   /* creation of KeyQueue */
   KeyQueueHandle = osMessageQueueNew (8, sizeof(key_t), &KeyQueue_attributes);
 
+  /* creation of CanRxQueue */
+  CanRxQueueHandle = osMessageQueueNew (4, sizeof(can_frame_t), &CanRxQueue_attributes);
+
   /* USER CODE BEGIN RTOS_QUEUES */
 
   /* USER CODE END RTOS_QUEUES */
@@ -161,13 +169,14 @@ void MX_FREERTOS_Init(void) {
 void StartCANTask(void *argument)
 {
   /* USER CODE BEGIN StartCANTask */
-  // 启动 FDCAN1，每秒向 G4 发一帧测试请求。
-  FDCAN_Filter_Init();
+  if(CanRxQueueHandle == NULL || CAN_Init(CAN_RX_ID) != HAL_OK)
+    Error_Handler();
+  TickType_t last_wake = xTaskGetTickCount();
   /* Infinite loop */
   for(;;)
   {
-    CAN_SendTestFrame();
-    osDelay(pdMS_TO_TICKS(1000));
+    can_proc();
+    vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(20));
   }
   /* USER CODE END StartCANTask */
 }
@@ -207,7 +216,6 @@ void StartADCTask(void *argument)
   for(;;)
   {
     adc_proc();
-
     osDelay(pdMS_TO_TICKS(10));
   }
   /* USER CODE END StartADCTask */

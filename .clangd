@@ -1,7 +1,7 @@
 CompileFlags:
   CompilationDatabase: CM4/build
 If:
-  PathMatch: (CM4|APP/Tasks|BSP/KEY|BSP/LED|Middlewares/Third_Party/FreeRTOS|System)/.*
+  PathMatch: (CM4|APP/Tasks|BSP/KEY|BSP/LED|BSP/CAN|Middlewares/Third_Party/FreeRTOS|System)/.*
 
 ---
 
