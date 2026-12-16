@@ -46,8 +46,13 @@ void can_proc(void)
     static can_tx_t tx_frame = {0};
     can_frame_t frame = {0};
 
-    // 联调阶段目标转速保持 0，挡位只取消抖后的 D、R 两位。
+    // 发送摇杆映射的目标转速，方向由挡位表示。
     tx_frame.gear = (uint8_t)(SHARED_DATA.key_state & KEY_GEAR_MASK);
+    if(tx_frame.gear == KEY_DRIVE_DOWN || tx_frame.gear == KEY_REVERSE_DOWN)
+        tx_frame.target_rpm = (uint16_t)SHARED_DATA.target_rpm;
+    else
+        tx_frame.target_rpm = 0; //刚切到空挡或挡位异常时，不沿用上一轮 ADC 的转速
+
     can_pack(&frame, &tx_frame);
     if(CAN_Send(&frame) == HAL_OK)
         tx_frame.count++;

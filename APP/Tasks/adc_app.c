@@ -64,11 +64,11 @@ static void joystick_proc(float value)
         else if(offset < -ADC_FULL_TRAVEL)
             offset = -ADC_FULL_TRAVEL;
 
-        // 扣除中心死区，剩余行程线性映射到 0～100%。
+        // 扣除死区后先乘再除，最后按 1 rpm 四舍五入。
         if(offset > ADC_DEAD_ZONE)
         {
-            float throttle = (offset - ADC_DEAD_ZONE) / (ADC_FULL_TRAVEL - ADC_DEAD_ZONE);
-            target_rpm = (uint32_t)(throttle * TARGET_RPM_MAX + 0.5f);
+            float rpm = (offset - ADC_DEAD_ZONE) * TARGET_RPM_MAX / (ADC_FULL_TRAVEL - ADC_DEAD_ZONE);
+            target_rpm = (uint32_t)(rpm + 0.5f);
         }
         else if(offset < -ADC_DEAD_ZONE)
             brake = (-offset - ADC_DEAD_ZONE) / (ADC_FULL_TRAVEL - ADC_DEAD_ZONE);
