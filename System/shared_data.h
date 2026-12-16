@@ -14,11 +14,16 @@
 #define TURN_LEFT         (1U << 5)
 #define TURN_MASK         (TURN_RIGHT | TURN_LEFT)
 
-// 两核共用同一份布局，三个成员各占 4 字节。
+// 与 G4 速度环的指令限幅一致，转速只表示大小，方向由挡位决定。
+#define TARGET_RPM_MAX  300U
+
+// 两核共用同一份布局，每个成员占 4 字节。
 typedef struct{
     uint32_t key_state; //消抖后的按键状态
     uint32_t turn_leds; //转向灯当前亮灭状态
     float adc_value;    //滤波后的 ADC 计数，负值表示还没有完整采样
+    uint32_t target_rpm;//摇杆映射的目标转速，单位 rpm
+    float brake;        //后拉制动开度，0～1，仅用于仪表模拟
 } shared_data_t;
 
 // CM7 唤醒 CM4 前初始化 SRAM4，运行时由 CM4 各任务更新自己的成员。

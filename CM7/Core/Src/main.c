@@ -90,7 +90,6 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
   float simulated_speed = 0.0f;
-  uint32_t speed_phase = 0;
   uint32_t last_speed_tick;
   uint32_t last_trip_tick;
   uint32_t last_key_tick;
@@ -131,6 +130,8 @@ int main(void)
   SHARED_DATA.key_state = 0;
   SHARED_DATA.turn_leds = 0;
   SHARED_DATA.adc_value = -1.0f;
+  SHARED_DATA.target_rpm = 0;
+  SHARED_DATA.brake = 0.0f;
   __DMB();
 
   /* USER CODE END Init */
@@ -192,14 +193,13 @@ Error_Handler();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    /* 按实际经过的时间更新表针，保持 6 秒从 0 到 120，再用 6 秒回到 0。 */
+    // 按实际经过的时间更新模拟车速，避免刷新帧率影响加减速时间。
     uint32_t now = HAL_GetTick();
     uint32_t elapsed = now - last_speed_tick;
     if (elapsed >= LV_DEF_REFR_PERIOD)
     {
       last_speed_tick = now;
-      speed_phase = (speed_phase + elapsed) % 12000U;
-      simulated_speed = (speed_phase <= 6000U ? speed_phase : 12000U - speed_phase) / 50.0f;
+      simulated_speed = custom_speed_step(simulated_speed, elapsed);
       custom_set_speed(&guider_ui, simulated_speed);
     }
 

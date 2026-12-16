@@ -2,6 +2,10 @@
 #include "shared_data.h"
 #include <stdint.h>
 
+#define ADC_CENTER      32768.0f  //摇杆回中约 1.65 V
+#define ADC_DEAD_ZONE    2000.0f  //中心两侧各留约 0.10 V
+#define ADC_FULL_TRAVEL 32000.0f  //两端预留少量余量，便于达到满行程
+
 uint32_t dma_buff[ADC_SAMPLE_COUNT];
 float adc_value;
 
@@ -45,6 +49,35 @@ static float FirstOrderLowPassFilter(float value)//一阶低通滤波
     return last_value;
 }
 
+// D、R 挡前推加速，后拉制动。空挡或两个触点同时接通时清零。
+static void joystick_proc(float value)
+{
+    uint32_t gear = SHARED_DATA.key_state & KEY_GEAR_MASK;
+    float offset = value - ADC_CENTER;
+    uint32_t target_rpm = 0;
+    float brake = 0.0f;
+
+    if(gear == KEY_DRIVE_DOWN || gear == KEY_REVERSE_DOWN)
+    {
+        if(offset > ADC_FULL_TRAVEL)
+            offset = ADC_FULL_TRAVEL;
+        else if(offset < -ADC_FULL_TRAVEL)
+            offset = -ADC_FULL_TRAVEL;
+
+        // 扣除中心死区，剩余行程线性映射到 0～100%。
+        if(offset > ADC_DEAD_ZONE)
+        {
+            float throttle = (offset - ADC_DEAD_ZONE) / (ADC_FULL_TRAVEL - ADC_DEAD_ZONE);
+            target_rpm = (uint32_t)(throttle * TARGET_RPM_MAX + 0.5f);
+        }
+        else if(offset < -ADC_DEAD_ZONE)
+            brake = (-offset - ADC_DEAD_ZONE) / (ADC_FULL_TRAVEL - ADC_DEAD_ZONE);
+    }
+
+    SHARED_DATA.target_rpm = target_rpm;
+    SHARED_DATA.brake = brake;
+}
+
 void adc_proc(void)
 {
     // ADCTask 每 10 ms 取最近一整组数据，首组完成前不更新共享值。
@@ -56,4 +89,5 @@ void adc_proc(void)
     float average = (float)sum / ADC_SAMPLE_COUNT;
     adc_value = FirstOrderLowPassFilter(average);
     SHARED_DATA.adc_value = adc_value;
+    joystick_proc(adc_value);
 }

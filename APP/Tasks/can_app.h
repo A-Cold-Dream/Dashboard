@@ -4,6 +4,7 @@
 #include "can.h"
 #include "cmsis_os.h"
 
+#define CAN_TEST_ENABLE  0U  //本地摇杆测试时暂停 CAN，改为 1 恢复原收发测试
 #define CAN_TX_ID     0x123U
 #define CAN_RX_ID     0x124U
 

@@ -16,6 +16,8 @@ extern "C" {
 #include "../generated/gui_guider.h"
 
 void custom_init(gg_ui_t *ui);
+/* 根据摇杆目标转速和制动开度更新模拟车速。 */
+float custom_speed_step(float speed_kmh, uint32_t elapsed_ms);
 /* 保留小数车速，让表针在相邻刻度间平滑转动。 */
 void custom_set_speed(gg_ui_t *ui, float speed_kmh);
 /* 将滤波后的 ADC 计数换算为电压，在 TRIP 位置显示。 */

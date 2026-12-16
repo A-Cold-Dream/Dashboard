@@ -169,6 +169,9 @@ void MX_FREERTOS_Init(void) {
 void StartCANTask(void *argument)
 {
   /* USER CODE BEGIN StartCANTask */
+#if !CAN_TEST_ENABLE
+  vTaskSuspend(NULL); //本地测试时在启动 FDCAN 之前挂起本任务
+#endif
   if(CanRxQueueHandle == NULL || CAN_Init(CAN_RX_ID) != HAL_OK)
     Error_Handler();
   TickType_t last_wake = xTaskGetTickCount();

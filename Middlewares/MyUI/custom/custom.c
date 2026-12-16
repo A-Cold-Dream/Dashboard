@@ -20,6 +20,10 @@
 /*********************
  *      DEFINES
  *********************/
+#define SIM_SPEED_MAX  120.0f  //表针模拟范围，单位 km/h
+#define SIM_ACCEL       60.0f  //每秒增加的车速
+#define SIM_COAST       15.0f  //松开油门时每秒降低的车速
+#define SIM_BRAKE       80.0f  //后拉到底时每秒降低的车速
 
 /**********************
  *      TYPEDEFS
@@ -43,6 +47,26 @@ void custom_init(gg_ui_t *ui)
     lv_obj_set_style_text_font(ui->home.TRIP, &lv_font_montserrat_14, LV_PART_MAIN);
 }
 
+float custom_speed_step(float speed_kmh, uint32_t elapsed_ms)
+{
+    uint32_t gear = SHARED_DATA.key_state & KEY_GEAR_MASK;
+    if(gear != KEY_DRIVE_DOWN && gear != KEY_REVERSE_DOWN)
+        return 0.0f;
+
+    // 仅模拟表盘刻度，D、R 都显示速度大小。松油门时只让表针滑行。
+    float target = SHARED_DATA.target_rpm * (SIM_SPEED_MAX / TARGET_RPM_MAX);
+    float dt = elapsed_ms * 0.001f;
+    if(speed_kmh < target)
+    {
+        speed_kmh += SIM_ACCEL * dt;
+        return speed_kmh > target ? target : speed_kmh;
+    }
+
+    float decel = SIM_COAST + (SIM_BRAKE - SIM_COAST) * SHARED_DATA.brake;
+    speed_kmh -= decel * dt;
+    return speed_kmh < target ? target : speed_kmh;
+}
+
 void custom_set_speed(gg_ui_t *ui, float speed_kmh)
 {
     /* 原图针尖朝右，零刻度在 140°，每 1 km/h 顺时针转 1.3°。 */
@@ -51,6 +75,15 @@ void custom_set_speed(gg_ui_t *ui, float speed_kmh)
 
 void custom_set_trip(gg_ui_t *ui, float adc_value)
 {
+    // 摇杆电压不变时表针仍可能在滑行，帧率单独判断是否更新。
+    static uint32_t last_fps = UINT32_MAX;
+    uint32_t fps = lcd_fps;
+    if(fps != last_fps)
+    {
+        last_fps = fps;
+        lv_label_set_text_fmt(ui->home.POWER, "%2u fps", (unsigned int)fps);
+    }
+
     /* 只在显示值变化时重绘 TRIP。 */
     static int last_centivolts = -2;
     int centivolts = adc_value < 0.0f ? -1 : (int)(adc_value / 65535.0f * 330.0f + 0.5f);
@@ -63,7 +96,6 @@ void custom_set_trip(gg_ui_t *ui, float adc_value)
     }
 
     lv_label_set_text_fmt(ui->home.TRIP, "%u.%02u V", centivolts / 100U, centivolts % 100U);
-    lv_label_set_text_fmt(ui->home.POWER, "%2u fps",lcd_fps);
 }
 
 void custom_set_keys(gg_ui_t *ui, uint32_t keys, uint32_t leds)
